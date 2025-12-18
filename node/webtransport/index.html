@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Socket.IO WebTransport playground</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, Arial, sans-serif; margin: 24px; line-height: 1.4; }
+      code { background: #f2f2f2; padding: 2px 6px; border-radius: 4px; }
+      .card { border: 1px solid #ddd; border-radius: 10px; padding: 14px; max-width: 720px; }
+      button { padding: 10px 14px; border-radius: 8px; border: 1px solid #999; background: white; cursor: pointer; }
+      button:hover { background: #f7f7f7; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+      pre { background: #0b1020; color: #e8e8e8; padding: 12px; border-radius: 10px; overflow: auto; }
+      .muted { color: #555; }
+    </style>
+  </head>
+  <body>
+    <h2>WebTransport playground (with safe fallback)</h2>
+    <p class="muted">
+      This page uses Socket.IO and can connect over <code>webtransport</code> if the browser + network allow it,
+      otherwise it falls back to <code>websocket</code>.
+    </p>
+
+    <div class="card">
+      <p>Status: <strong><span id="status">Disconnected</span></strong></p>
+      <p>Transport: <strong><span id="transport">N/A</span></strong></p>
+
+      <div class="row">
+        <button id="btnConnect">Connect</button>
+        <button id="btnPing">Ping app</button>
+        <button id="btnDisconnect">Disconnect</button>
+      </div>
+
+      <h3>Output</h3>
+      <pre id="log"></pre>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const $status = document.getElementById("status");
+      const $transport = document.getElementById("transport");
+      const $log = document.getElementById("log");
+
+      function log(...args) {
+        const line = args.map(a => (typeof a === "string" ? a : JSON.stringify(a, null, 2))).join(" ");
+        $log.textContent += line + "\\n";
+        $log.scrollTop = $log.scrollHeight;
+      }
+
+      let socket;
+
+      document.getElementById("btnConnect").addEventListener("click", () => {
+        if (socket && socket.connected) return;
+
+        // force the origin to 127.0.0.1 (not localhost) for better reliability in some environments
+        const origin = `${location.protocol}//127.0.0.1:${location.port}`;
+
+        socket = io(origin, {
+          transports: ["webtransport", "websocket", "polling"],
+        });
+
+        socket.on("connect", () => {
+          $status.textContent = "Connected";
+          $transport.textContent = socket.io.engine.transport.name;
+          log("connected with transport", socket.io.engine.transport.name);
+        });
+
+        socket.io.engine.on("upgrade", (transport) => {
+          $transport.textContent = transport.name;
+          log("transport upgraded to", transport.name);
+        });
+
+        socket.on("disconnect", (reason) => {
+          $status.textContent = "Disconnected";
+          log("disconnected:", reason);
+        });
+
+        socket.on("connect_error", (err) => {
+          log("connect_error:", err && err.message ? err.message : err);
+        });
+      });
+
+      document.getElementById("btnPing").addEventListener("click", async () => {
+        if (!socket || !socket.connected) {
+          log("not connected");
+          return;
+        }
+        const payload = { message: "Hello from browser", at: Date.now() };
+        socket.emit("ping:app", payload, (ack) => {
+          log("ack:", ack);
+        });
+      });
+
+      document.getElementById("btnDisconnect").addEventListener("click", () => {
+        if (socket) socket.disconnect();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2 @@
+websockets>=12.0
+pywebtransport>=0.8.0

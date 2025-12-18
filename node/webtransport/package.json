@@ -1,0 +1,14 @@
+{
+  "name": "node-webtransport-playground",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@fails-components/webtransport": "^1.4.4",
+    "@fails-components/webtransport-transport-http3-quiche": "^1.4.4",
+    "socket.io": "^4.8.1"
+  }
+}

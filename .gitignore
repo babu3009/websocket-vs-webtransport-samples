@@ -1,0 +1,8 @@
+.venv/
+python/__pycache__/
+python/**/__pycache__/
+node/**/node_modules/
+node/webtransport/cert.pem
+node/webtransport/key.pem
+python/localhost.crt
+python/localhost.key

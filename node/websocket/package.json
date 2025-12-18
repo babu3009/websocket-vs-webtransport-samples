@@ -1,0 +1,13 @@
+{
+  "name": "node-websocket-sample",
+  "private": true,
+  "version": "0.0.1",
+  "type": "commonjs",
+  "scripts": {
+    "server": "node server_ws.js",
+    "client": "node client_ws.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

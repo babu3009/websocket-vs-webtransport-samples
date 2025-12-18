@@ -1,0 +1,16 @@
+```mermaid
+---
+config:
+  theme: mc
+---
+flowchart LR
+    A[Developer laptop] -->|run| B[Server]
+    A -->|run| C["Client"]
+    B -->|"WebSocket: ws://"| D["TCP connection"]
+    B -->|"WebTransport: https:// (HTTP/3)"| E["QUIC connection"]
+    E --> F[Bidirectional streams]
+    E --> G[Datagrams]
+    C -->|observe output| H[Console / Browser]
+```
+Caption: Local run loop for both WebSocket and WebTransport samples.
+Figure note: WebTransport sits on HTTP/3 over QUIC and can carry both streams and datagrams in one session.
